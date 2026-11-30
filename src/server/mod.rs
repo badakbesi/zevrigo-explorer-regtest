@@ -83,12 +83,28 @@ impl Shared {
     }
 
     /// Menjawab satu permintaan API (lihat [`respond`]).
+    /// `faucet_origin` (opsi `--faucet-origin`, TSK-M72c): diteruskan ke `/status` sebagai `faucet_url`, dihitung
+    /// per permintaan dari nilai yang sedang berlaku untuk deployment ini, bukan disimpan di `Shared`.
     #[must_use]
-    pub fn respond(&self, method: &str, path: &str, query: Option<&str>) -> ApiResponse {
+    pub fn respond(
+        &self,
+        method: &str,
+        path: &str,
+        query: Option<&str>,
+        faucet_origin: Option<&str>,
+    ) -> ApiResponse {
         let (Ok(index), Ok(sync)) = (self.indexer.lock(), self.sync.lock()) else {
             return ApiResponse::internal();
         };
-        respond(&index, &sync, self.network, method, path, query)
+        respond(
+            &index,
+            &sync,
+            self.network,
+            method,
+            path,
+            query,
+            faucet_origin,
+        )
     }
 
     /// Membaca indeks langsung dengan `read` (untuk operator dan uji), tidak lewat API HTTP. Dipakai untuk data yang
@@ -324,12 +340,14 @@ async fn handle(
         return rate_limited();
     }
     let shared = Arc::clone(&app.shared);
+    let faucet_origin = app.faucet_origin.clone();
     let method = method.as_str().to_owned();
     let query = uri.query().map(str::to_owned);
-    let answer =
-        tokio::task::spawn_blocking(move || shared.respond(&method, &path, query.as_deref()))
-            .await
-            .unwrap_or_else(|_| ApiResponse::internal());
+    let answer = tokio::task::spawn_blocking(move || {
+        shared.respond(&method, &path, query.as_deref(), faucet_origin.as_deref())
+    })
+    .await
+    .unwrap_or_else(|_| ApiResponse::internal());
     reply(
         answer.status,
         "application/json",

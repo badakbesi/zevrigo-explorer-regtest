@@ -98,7 +98,8 @@ mod ftr05 {
                 Some((path, query)) => (path, Some(query)),
                 None => (target, None),
             };
-            let response = self.shared.respond("GET", path, query);
+            // Tanpa --faucet-origin di uji ini (TSK-M72c): faucet_url selalu None/null, tidak relevan untuk FTR-05.
+            let response = self.shared.respond("GET", path, query, None);
             (
                 response.status,
                 serde_json::from_str(&response.body).unwrap(),

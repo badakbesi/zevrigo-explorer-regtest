@@ -42,9 +42,17 @@ Static export membuat satu `index.html` per halaman; parameter lewat query, sehi
 | `/tx/?id=<txid>` | Blok, posisi, ukuran, biaya, laju biaya, konfirmasi, jumlah input dan jumlah output. Tanpa alamat, jumlah per penerima, dan jejak koin (DEC-28) | `/tx/` |
 | `/supply/` | Pasokan hasil tambang dibanding jadwal rumus, biaya, subsidy berikutnya, rata-rata waktu blok, aturan emisi. Tanpa angka alokasi genesis dan total beredar (DEC-28) | `/supply` |
 | `/mempool/` | Jumlah transaksi di mempool (tanpa daftar txid) | `/mempool` |
-| `/faucet/` | Faucet demo regtest (TSK-M54): jumlah per permintaan, sisa jatah hari ini, saldo faucet, formulir alamat (bech32m regtest jenis 0 diperiksa di peramban), txid dengan tautan ke `/tx/`, catatan koin demo dan privasi | layanan faucet di origin lain (`NEXT_PUBLIC_FAUCET_URL`, bawaan `https://demo-faucet.zevrigo.online/api/v1/faucet`), `GET` dan `POST` tanpa kuki dan tanpa referrer; butuh `--faucet-origin` di program explorer |
+| `/faucet/` | Faucet (TSK-M54, TSK-M72c): jumlah per permintaan, sisa jatah hari ini, saldo faucet, formulir alamat (bech32m jenis 0, HRP sesuai jaringan, diperiksa di peramban), txid dengan tautan ke `/tx/`, catatan koin demo dan privasi | layanan faucet di origin lain, URL-nya `status.faucet_url` dari `/status` (dihitung server dari `--faucet-origin` SAAT JALAN, bukan konstanta beku saat build — TSK-M72c), `GET` dan `POST` tanpa kuki dan tanpa referrer |
 | `/search/?q=<kata>` | Pencarian tinggi, block_id, atau txid (juga dari kotak pencarian dan Ctrl+K / ⌘K di setiap halaman) → pindah ke halaman yang sesuai. Alamat tidak dicari | `/search/` |
+| `/mainnet-segera/` | Halaman "Mainnet belum diluncurkan" (bukan 404), dituju oleh entri Mainnet di switcher jaringan header (TSK-M72b). Tautan kembali ke explorer Testnet dan Regtest | tidak ada |
 
+- **Switcher jaringan** (header, desktop dan mobile, TSK-M72b): tautan Regtest/Testnet/Mainnet. Regtest dan Testnet
+  menuju SUBDOMAIN LAIN (`demo-explorer.zevrigo.online`, `testnet-explorer.zevrigo.online` — `lib/network-links.ts`):
+  setiap jaringan tetap deployment terpisah (DEC-26/28), switcher ini hanya navigasi, bukan pemilihan origin API di
+  app yang sama. Mainnet menuju `/mainnet-segera/` (rute internal) karena belum ada deployment mainnet.
+- Validasi alamat di `/faucet/` memeriksa HRP sesuai `status.network` yang sedang dipanggil (`rzvrg`/`tzvrg`/`zvrg`,
+  Bagian 8 `spesifikasi-format-v0.1.md`), bukan tetap `rzvrg` (bug TSK-M72b, diperbaiki 30 November 2026): alamat
+  testnet atau mainnet valid tidak lagi salah ditolak sebagai "tidak sah" bila faucet itu sedang melayani jaringan itu.
 - Transaksi yang belum ada di blok tetapi ada di mempool (`404` dengan `in_mempool: true`) ditampilkan sebagai
   "menunggu di mempool", bukan "tidak ditemukan".
 - `429 rate_limited` (batas laju API, TSK-M40) ditampilkan sebagai "terlalu banyak permintaan" dengan tombol coba lagi;

@@ -155,8 +155,19 @@ describe('validators and href builders', () => {
     expect(routes.supply()).toBe('/supply/');
     expect(routes.mempool()).toBe('/mempool/');
     expect(routes.faucet()).toBe('/faucet/');
+    expect(routes.mainnetLocked()).toBe('/mainnet-segera/');
     expect(Object.keys(routes).sort()).toEqual(
-      ['block', 'blocks', 'faucet', 'home', 'mempool', 'search', 'supply', 'tx'].sort()
+      [
+        'block',
+        'blocks',
+        'faucet',
+        'home',
+        'mainnetLocked',
+        'mempool',
+        'search',
+        'supply',
+        'tx',
+      ].sort()
     );
   });
 });

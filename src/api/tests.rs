@@ -57,7 +57,27 @@ fn call(
     path: &str,
     query: Option<&str>,
 ) -> (u16, Value) {
-    let response = respond(index, sync, Network::Regtest, method, path, query);
+    call_with_faucet(index, sync, method, path, query, None)
+}
+
+/// Seperti [`call`], dengan `faucet_origin` dipilih sendiri (uji `faucet_url` di `/status`, TSK-M72c).
+fn call_with_faucet(
+    index: &Indexer,
+    sync: &SyncStatus,
+    method: &str,
+    path: &str,
+    query: Option<&str>,
+    faucet_origin: Option<&str>,
+) -> (u16, Value) {
+    let response = respond(
+        index,
+        sync,
+        Network::Regtest,
+        method,
+        path,
+        query,
+        faucet_origin,
+    );
     (
         response.status,
         serde_json::from_str(&response.body).unwrap(),
@@ -98,6 +118,7 @@ fn api_serves_indexed_chain() {
     assert_eq!(status["index_error"], Value::Null);
     assert_eq!(status["last_error"], Value::Null);
     assert_eq!(status["mempool_count"], 0);
+    assert_eq!(status["faucet_url"], Value::Null);
 
     let blocks = get(&index, "/api/v1/blocks");
     assert_eq!(heights(&blocks), vec![3, 2, 1, 0]);
@@ -343,4 +364,42 @@ fn api_rejects_bad_requests_and_reports_status() {
     let (_, status) = call(&halted, &none, "GET", "/api/v1/status", None);
     assert_eq!(status["indexed_height"], 1);
     assert!(status["index_error"].as_str().unwrap().contains("I2"));
+}
+
+/// `faucet_url` di `/status` segaris dengan `faucet_origin` saat ini (opsi `--faucet-origin`, TSK-M72c): dihitung
+/// setiap permintaan, bukan konstanta beku saat build web, sehingga satu image Docker menjawab benar untuk regtest,
+/// testnet, atau mainnet mana pun yang menjalankannya.
+#[test]
+fn status_reports_faucet_url_from_current_origin() {
+    let index = Indexer::open_in_memory(regtest_network_id().unwrap()).unwrap();
+    let none = SyncStatus::default();
+
+    let (_, no_origin) = call(&index, &none, "GET", "/api/v1/status", None);
+    assert_eq!(no_origin["faucet_url"], Value::Null);
+
+    let (_, regtest) = call_with_faucet(
+        &index,
+        &none,
+        "GET",
+        "/api/v1/status",
+        None,
+        Some("https://demo-faucet.zevrigo.online"),
+    );
+    assert_eq!(
+        regtest["faucet_url"],
+        "https://demo-faucet.zevrigo.online/api/v1/faucet"
+    );
+
+    let (_, testnet) = call_with_faucet(
+        &index,
+        &none,
+        "GET",
+        "/api/v1/status",
+        None,
+        Some("https://testnet-faucet.zevrigo.online"),
+    );
+    assert_eq!(
+        testnet["faucet_url"],
+        "https://testnet-faucet.zevrigo.online/api/v1/faucet"
+    );
 }

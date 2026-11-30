@@ -196,6 +196,8 @@ fn error_response(error: &ApiError) -> ApiResponse {
 /// Menjawab satu permintaan API (Spesifikasi Explorer v0.1 Bagian 5).
 ///
 /// `method` adalah metode HTTP (`GET`), `path` jalur tanpa query, `query` query string tanpa `?`.
+/// `faucet_origin` (opsi `--faucet-origin`, TSK-M54, TSK-M72c): diteruskan ke `/status` sebagai `faucet_url`
+/// sehingga antarmuka web memanggil faucet yang benar untuk jaringan ini, bukan konstanta beku saat build.
 #[must_use]
 pub fn respond(
     index: &Indexer,
@@ -204,8 +206,9 @@ pub fn respond(
     method: &str,
     path: &str,
     query: Option<&str>,
+    faucet_origin: Option<&str>,
 ) -> ApiResponse {
-    match route(index, sync, network, method, path, query) {
+    match route(index, sync, network, method, path, query, faucet_origin) {
         Ok(value) => encode(200, &value),
         Err(error) => error_response(&error),
     }
@@ -218,6 +221,7 @@ fn route(
     method: &str,
     path: &str,
     query: Option<&str>,
+    faucet_origin: Option<&str>,
 ) -> Result<Value, ApiError> {
     if method != "GET" {
         return Err(ApiError::MethodNotAllowed);
@@ -227,7 +231,7 @@ fn route(
     };
     let segments: Vec<&str> = rest.split('/').collect();
     if let ["status"] = segments.as_slice() {
-        return status(index, sync, network);
+        return status(index, sync, network, faucet_origin);
     }
     let Some((tip, _)) = index.tip()? else {
         return Err(ApiError::NotReady);
@@ -244,7 +248,16 @@ fn route(
     }
 }
 
-fn status(index: &Indexer, sync: &SyncStatus, network: Network) -> Result<Value, ApiError> {
+/// Jalur HTTP layanan faucet (sama dengan `FAUCET_PATH` di crate `zevrigo-regtest`, TSK-M54): disalin sebagai
+/// literal karena crate ini tidak bergantung pada crate itu.
+const FAUCET_PATH: &str = "/api/v1/faucet";
+
+fn status(
+    index: &Indexer,
+    sync: &SyncStatus,
+    network: Network,
+    faucet_origin: Option<&str>,
+) -> Result<Value, ApiError> {
     let tip = index.tip()?;
     let node = sync.node;
     let mempool = index.mempool()?;
@@ -275,6 +288,12 @@ fn status(index: &Indexer, sync: &SyncStatus, network: Network) -> Result<Value,
         (
             "last_error",
             optional(sync.last_error.clone().map(Value::String)),
+        ),
+        (
+            // Dihitung dari --faucet-origin (runtime), BUKAN konstanta beku di build web (TSK-M72c): satu image
+            // Docker melayani regtest/testnet/mainnet dengan benar tanpa build terpisah per jaringan.
+            "faucet_url",
+            optional(faucet_origin.map(|origin| Value::String(format!("{origin}{FAUCET_PATH}")))),
         ),
     ]))
 }

@@ -4,12 +4,13 @@ import React, { useCallback, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Droplets, RefreshCw, ShieldCheck } from 'lucide-react';
 import { useApp } from '@/app/providers';
 import { usePoll } from '@/hooks/use-poll';
-import type { ApiFailure } from '@/lib/api';
+import { fetchStatus, type ApiFailure } from '@/lib/api';
 import { formatInt } from '@/lib/amount';
 import {
   fetchFaucetStatus,
   faucetErrorKey,
-  isRegtestAddress,
+  addressHrpForNetwork,
+  isValidFaucetAddress,
   requestFaucet,
   type FaucetPayout,
 } from '@/lib/faucet';
@@ -34,12 +35,22 @@ type SubmitState =
 
 export default function FaucetPage() {
   const { lang, t } = useApp();
-  const fetcher = useCallback(() => fetchFaucetStatus(), []);
-  const { data: status, failure, isLoading, isRefreshing, reload } = usePoll(fetcher, []);
+  // `faucet_url` datang dari /status node (dihitung server dari --faucet-origin saat jalan, TSK-M72c) — bukan
+  // konstanta beku saat build, sehingga halaman ini otomatis benar untuk regtest/testnet/mainnet mana pun yang
+  // sedang dilayani node ini, tanpa build terpisah per jaringan.
+  const { data: nodeStatus } = usePoll(() => fetchStatus(), []);
+  const faucetUrl = nodeStatus?.faucet_url ?? null;
+  const fetcher = useCallback(() => fetchFaucetStatus(faucetUrl), [faucetUrl]);
+  const { data: status, failure, isLoading, isRefreshing, reload } = usePoll(fetcher, [
+    faucetUrl,
+  ]);
   const [address, setAddress] = useState('');
   const [submit, setSubmit] = useState<SubmitState>({ kind: 'idle' });
 
-  const addressLooksValid = isRegtestAddress(address);
+  // HRP (dan jadi validasi alamat) ikut jaringan faucet yang sedang dipanggil, bukan tetap regtest (TSK-M72b).
+  const network = status?.network ?? 'regtest';
+  const hrp = addressHrpForNetwork(network) ?? 'rzvrg';
+  const addressLooksValid = isValidFaucetAddress(address, network);
   const showAddressHint = address.trim().length > 0 && !addressLooksValid;
 
   const handleSubmit = async (event: React.FormEvent) => {
@@ -48,7 +59,7 @@ export default function FaucetPage() {
       return;
     }
     setSubmit({ kind: 'sending' });
-    const result = await requestFaucet(address);
+    const result = await requestFaucet(faucetUrl, address);
     if (result.ok) {
       setSubmit({ kind: 'sent', payout: result.data });
       setAddress('');
@@ -66,7 +77,7 @@ export default function FaucetPage() {
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100">
             {t('faucetPageTitle')}
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400">{t('faucetPageSubtitle')}</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400">{t('faucetPageSubtitle', { network })}</p>
         </div>
         <div className="inline-flex items-center gap-2 font-mono text-xs text-teal-700 dark:text-teal-400">
           <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
@@ -76,7 +87,7 @@ export default function FaucetPage() {
 
       <Alert variant="warning" className="flex items-start gap-3">
         <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
-        <p className="text-xs leading-relaxed">{t('faucetDemoNotice')}</p>
+        <p className="text-xs leading-relaxed">{t('faucetDemoNotice', { network })}</p>
       </Alert>
 
       {/* Faucet status */}
@@ -140,18 +151,18 @@ export default function FaucetPage() {
             <Droplets className="h-4 w-4 text-teal-600 dark:text-teal-400" />
             {t('faucetFormTitle')}
           </CardTitle>
-          <CardDescription className="text-xs">{t('faucetAddressHint')}</CardDescription>
+          <CardDescription className="text-xs">{t('faucetAddressHint', { network, hrp })}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-2">
             <label htmlFor="faucet-address" className="sr-only">
-              {t('faucetAddressLabel')}
+              {t('faucetAddressLabel', { network })}
             </label>
             <Input
               id="faucet-address"
               value={address}
               onChange={(event) => setAddress(event.target.value)}
-              placeholder={t('faucetAddressPlaceholder')}
+              placeholder={t('faucetAddressPlaceholder', { hrp })}
               autoComplete="off"
               spellCheck={false}
               className="font-mono text-xs"
@@ -166,7 +177,7 @@ export default function FaucetPage() {
             </Button>
           </form>
           {showAddressHint && (
-            <p className="text-xs text-red-700 dark:text-red-400">{t('faucetErrBadAddress')}</p>
+            <p className="text-xs text-red-700 dark:text-red-400">{t('faucetErrBadAddress', { hrp })}</p>
           )}
 
           {submit.kind === 'sent' && (

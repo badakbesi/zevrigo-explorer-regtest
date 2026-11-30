@@ -499,6 +499,7 @@ export function getMockStatus(override = getActiveMockOverride()): Status {
       mempool_count: MEMPOOL_TXIDS.length,
       index_error: null,
       last_error: null,
+      faucet_url: 'https://demo-faucet.zevrigo.online/api/v1/faucet',
     };
   }
 
@@ -514,6 +515,7 @@ export function getMockStatus(override = getActiveMockOverride()): Status {
       index_error:
         'block 121 coinbase subsidy 99000000000000000000 exceeds scheduled maximum 527683437064662497',
       last_error: null,
+      faucet_url: 'https://demo-faucet.zevrigo.online/api/v1/faucet',
     };
   }
 
@@ -527,6 +529,7 @@ export function getMockStatus(override = getActiveMockOverride()): Status {
     mempool_count: MEMPOOL_TXIDS.length,
     index_error: null,
     last_error: null,
+    faucet_url: 'https://demo-faucet.zevrigo.online/api/v1/faucet',
   };
 }
 

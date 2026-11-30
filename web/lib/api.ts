@@ -20,6 +20,10 @@ export type Status = {
   mempool_count: number;
   index_error: string | null;
   last_error: string | null;
+  /** URL layanan faucet untuk JARINGAN INI SEKARANG (dihitung server dari `--faucet-origin`, TSK-M72c), atau `null`
+   * bila program explorer dijalankan tanpa opsi itu. Dibaca saat jalan, bukan konstanta beku saat build, sehingga
+   * satu image Docker melayani regtest/testnet/mainnet dengan faucet yang benar untuk masing-masing. */
+  faucet_url: string | null;
 };
 
 export type BlockRow = {

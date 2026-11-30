@@ -11,11 +11,8 @@ export const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK === '1';
 export const API_BASE_PATH = '/api/v1';
 export const POLL_INTERVAL_MS = 10_000;
 
-/**
- * Layanan faucet jaringan demo regtest (TSK-M54) yang dipanggil halaman `/faucet/`. Bawaan: faucet publik demo
- * `demo-faucet.zevrigo.online` (Q187, domain zevrigo.online). Build lain
- * boleh menggantinya lewat `NEXT_PUBLIC_FAUCET_URL`; nilai kosong berarti halaman faucet menyatakan faucet tidak tersedia.
- * Program explorer harus dijalankan dengan `--faucet-origin` origin yang sama agar peramban mengizinkan panggilan ini.
- */
-export const FAUCET_URL =
-  process.env.NEXT_PUBLIC_FAUCET_URL ?? 'https://demo-faucet.zevrigo.online/api/v1/faucet';
+// Catatan TSK-M72c: build biasa TIDAK pernah memakai URL faucet tetap di sini. `status.faucet_url` (dihitung
+// server dari --faucet-origin saat jalan, dibaca di lib/faucet.ts lewat parameter faucetUrl) adalah satu-satunya
+// sumber URL faucet sungguhan, sehingga satu image Docker benar untuk regtest, testnet, atau mainnet mana pun
+// yang menjalankannya. Mode tiruan (USE_MOCK) tidak memanggil faucet sungguhan sama sekali (lib/faucet.ts
+// mengembalikan data tiruan langsung tanpa fetch).

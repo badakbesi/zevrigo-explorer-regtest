@@ -94,7 +94,7 @@ karakter, nonce string desimal. Alamat bech32m regtest (`rzvrg1…`, DEC-11). Ju
 
 | Jalur | Isi jawaban |
 |---|---|
-| `/status` | `network`, `indexed_height`, `indexed_block_id`, `node_height`, `node_best_block_id`, `chainwork` (ujung node), `mempool_count`, `index_error` (galat yang menghentikan indexer, string atau `null`), `last_error` (galat langkah sinkronisasi terakhir, misalnya node tidak bisa dihubungi, string atau `null`) |
+| `/status` | `network`, `indexed_height`, `indexed_block_id`, `node_height`, `node_best_block_id`, `chainwork` (ujung node), `mempool_count`, `index_error` (galat yang menghentikan indexer, string atau `null`), `last_error` (galat langkah sinkronisasi terakhir, misalnya node tidak bisa dihubungi, string atau `null`), `faucet_url` (TSK-M72c: dihitung dari `--faucet-origin` SAAT JALAN — `{origin}/api/v1/faucet` — atau `null` bila program dijalankan tanpa opsi itu; antarmuka web membaca ini, bukan konstanta beku saat build, sehingga satu image Docker benar untuk regtest/testnet/mainnet mana pun) |
 | `/blocks?before=<h>` | `{"blocks": […]}`, paling banyak 20 blok dengan tinggi `< h` (bawaan: semua), terbaru dulu: `height`, `block_id`, `timestamp`, `size`, `tx_count`, `confirmations` |
 | `/block/<kunci>` | kunci = tinggi desimal atau `block_id` hex. Header lengkap, `size`, `subsidy`, `fees`, `confirmations`, `txids`, `next_block_id` (atau `null`) |
 | `/tx/<txid>` | `txid`, `block_id`, `height`, `position`, `size`, `is_coinbase`, `fee`, `confirmations`, `input_count`, `output_count` (DEC-28: tanpa alamat, payload, jumlah per output, rujukan input, dan pembelanja) |
@@ -141,7 +141,7 @@ Galat: `400 {"error": "bad_request"}` (kunci, hex, atau angka query tidak sah), 
   (proses lokal lain bisa mengisi kepala itu sendiri).
 - **Faucet demo (TSK-M54):** `--faucet-origin <origin>` (bawaan tidak ada). Origin `http(s)://nama[:port]` (tanpa jalur;
   hanya huruf, angka, `.`, `-`) ditambahkan ke `connect-src` kebijakan keamanan konten halaman HTML, sehingga halaman
-  `/faucet/` boleh memanggil layanan faucet `zevrigo-demo faucet` di origin itu. File lain, API, dan galat tetap
+  `/faucet/` boleh memanggil layanan faucet `zevrigo-regtest faucet` di origin itu. File lain, API, dan galat tetap
   `connect-src 'self'`.
 - Berhenti bersih dengan SIGINT atau SIGTERM. Akses SQLite lewat satu koneksi yang dijaga mutex di thread blocking.
 - **Privasi pengunjung:** tanpa cookie, tanpa analitik, tanpa log alamat IP, jalur, atau kata pencarian. Log hanya untuk

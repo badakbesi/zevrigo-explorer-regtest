@@ -110,6 +110,7 @@ fn http_server_answers_and_syncs_from_node() {
     assert_security_headers(&head);
     let (status, _, body) = request(addr, "GET", "/api/v1/status");
     assert_eq!((status, body["indexed_height"].clone()), (200, Value::Null));
+    assert_eq!(body["faucet_url"], Value::Null);
 
     shared.sync_once(&source);
     let (status, _, body) = request(addr, "GET", "/api/v1/status");
@@ -398,6 +399,11 @@ fn http_server_allows_faucet_origin_only_for_web_pages() {
         assert_eq!(head.matches("connect-src").count(), 1, "{head}");
         assert_security_headers(&head);
     }
+    // `/status` menjawab faucet_url segaris dengan --faucet-origin ini (TSK-M72c): web membaca ini saat jalan,
+    // tidak lagi memakai konstanta beku saat build.
+    let (status, _, body) = request(addr, "GET", "/api/v1/status");
+    assert_eq!(status, 200);
+    assert_eq!(body["faucet_url"], format!("{origin}/api/v1/faucet"));
     let (_, head, _) = raw(addr, "GET", "/faucet/");
     assert!(
         head.contains("script-src 'self' 'sha256-mtnathcl7ffo76nj83kzxkslrqm9by73db09ryhwalo='"),
