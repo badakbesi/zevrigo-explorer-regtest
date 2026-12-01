@@ -4,7 +4,7 @@
 # larangan sama dengan repo ini.
 [package]
 name = "zevrigo-explorer-app"
-version = "0.1.0"
+version = "0.1.2"
 edition = "2024"
 rust-version = "1.99.0"
 publish = false
