@@ -46,7 +46,6 @@ export const routes = {
   mempool: () => '/mempool/',
   faucet: () => '/faucet/',
   search: (query: string) => `/search/?q=${encodeURIComponent(query.trim())}`,
-  mainnetLocked: () => '/mainnet-segera/',
 };
 
 export function truncateMiddle(str: string, startChars = 10, endChars = 8): string {

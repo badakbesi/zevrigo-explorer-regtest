@@ -1,5 +1,11 @@
 # Zevrigo Explorer (MOD-14)
 
+> **DIPISAH 1 Des 2026 malam (pencipta: "semua akan kita buat terpisah"):** `app/` di repo ini sekarang adalah
+> aplikasi Explorer REGTEST-ONLY, identifier `com.zevrigo.explorer.regtest`, TANPA switcher jaringan. Varian
+> testnet dan mainnet: `zevrigo_lab/testnet/zevrigo-explorer-testnet/app/` dan
+> `zevrigo_lab/mainet/zevrigo-explorer-mainet/app/` (mainnet belum fungsional, lihat README-nya). Rincian tujuan
+> jaringan: [`ai_advisory_hub/TUJUAN_PEMISAHAN_JARINGAN.md`](../ai_advisory_hub/TUJUAN_PEMISAHAN_JARINGAN.md).
+
 Indexer SQLite, API JSON baca saja (`/api/v1/`), dan antarmuka web explorer Zevrigo Coin (Next.js + Tailwind CSS + shadcn/ui,
 dua bahasa, tanpa kuki dan analitik). Explorer hanya menyajikan data sistem (DEC-28). Explorer publik demo regtest:
 https://demo-explorer.zevrigo.online

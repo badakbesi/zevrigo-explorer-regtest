@@ -224,16 +224,6 @@ export const id = {
   faucetErrRateLimited: 'Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.',
   faucetErrUnavailable: 'Layanan faucet sedang tidak bisa dihubungi atau bermasalah. Coba lagi nanti.',
 
-  // Network switcher (header) & halaman mainnet terkunci
-  networkSwitcherLabel: 'Jaringan',
-  networkSwitchRegtest: 'Regtest',
-  networkSwitchTestnet: 'Testnet',
-  networkSwitchMainnet: 'Mainnet',
-  networkSwitchMainnetLockedHint: 'Mainnet belum diluncurkan',
-  mainnetLockedTitle: 'Mainnet belum diluncurkan',
-  mainnetLockedBody: 'Zevrigo Coin (ZVRG) masih di tahap testnet publik. Mainnet belum ada — belum ada explorer, faucet, maupun koin bernilai di jaringan ini. Jelajahi jaringan testnet atau regtest sementara menunggu.',
-  mainnetLockedBackTestnet: 'Buka explorer Testnet',
-  mainnetLockedBackRegtest: 'Buka explorer Regtest',
 } as const;
 
 export type DictionaryKey = keyof typeof id;

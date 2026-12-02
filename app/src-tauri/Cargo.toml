@@ -9,7 +9,7 @@ edition = "2024"
 rust-version = "1.99.0"
 publish = false
 license = "MIT OR Apache-2.0"
-description = "Aplikasi Zevrigo Explorer (Windows dan Android): jendela Tauri 2 ke explorer publik demo regtest"
+description = "Aplikasi Zevrigo Explorer REGTEST (Windows dan Android): jendela Tauri 2 ke explorer publik demo regtest, tanpa switcher jaringan (dipisah 1 Des 2026)"
 
 # Pustaka untuk Android (Tauri mobile memuat cdylib lewat JNI; staticlib untuk iOS nanti), program desktop memanggil pustaka
 # yang sama. Nama berbeda dari program agar berkas hasil build tidak bentrok di Windows (pola MOD-15).

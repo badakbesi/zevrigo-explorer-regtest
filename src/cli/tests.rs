@@ -99,8 +99,6 @@ fn parses_help_version_and_run() {
     }
     assert_eq!(default_rpc_url(Network::Regtest), "http://127.0.0.1:28801");
     assert_eq!(default_http_port(Network::Regtest), 28_802);
-    assert_eq!(default_http_port(Network::Testnet), 18_802);
-    assert_eq!(default_http_port(Network::Mainnet), 8_802);
     let Ok(Command::Run(config)) = parse_args(args(&["--regtest", "--datadir", "data"])) else {
         unreachable!("argumen sah");
     };
@@ -120,13 +118,9 @@ fn parses_help_version_and_run() {
 
 #[test]
 fn rejects_bad_arguments() {
-    let cases: [(&[&str], ArgError); 20] = [
+    let cases: [(&[&str], ArgError); 19] = [
         (&["--datadir", "x"], ArgError::MissingNetwork),
         (&["--regtest"], ArgError::MissingDatadir),
-        (
-            &["--testnet", "--regtest", "--datadir", "x"],
-            ArgError::NetworkConflict,
-        ),
         (&["--mainnet"], ArgError::NetworkUnavailable("mainnet")),
         (
             &["--regtest", "--datadir"],
@@ -225,43 +219,17 @@ fn rejects_bad_arguments() {
     for (list, expected) in cases {
         assert_eq!(parse_args(args(list)), Err(expected), "{list:?}");
     }
-}
-
-#[test]
-fn parses_testnet() {
-    let Ok(Command::Run(config)) = parse_args(args(&["--testnet", "--datadir", "d"])) else {
-        unreachable!("argumen sah");
-    };
+    // Repo ini hanya melayani regtest: --testnet bukan lagi flag yang dikenal.
     assert_eq!(
-        config,
-        Config {
-            network: Network::Testnet,
-            datadir: PathBuf::from("d"),
-            rpc_url: "http://127.0.0.1:18801".to_owned(),
-            http_bind: IpAddr::V4(Ipv4Addr::LOCALHOST),
-            http_port: 18_802,
-            api_rate: DEFAULT_API_RATE,
-            web_dir: None,
-            trust_proxy: false,
-            faucet_origin: None,
-        }
+        parse_args(args(&["--testnet", "--datadir", "x"])),
+        Err(ArgError::Unknown("--testnet".to_owned()))
     );
-    assert_eq!(default_rpc_url(Network::Testnet), "http://127.0.0.1:18801");
-    assert_eq!(
-        db_path(&config),
-        PathBuf::from("d").join("testnet").join("explorer.sqlite")
-    );
-    assert_eq!(
-        parse_args(args(&["--testnet", "--testnet", "--datadir", "d"])),
-        Err(ArgError::Duplicate("--testnet"))
-    );
-    assert!(USAGE.contains("--testnet"));
 }
 
 #[test]
 fn parses_trust_proxy() {
     let Ok(Command::Run(config)) = parse_args(args(&[
-        "--testnet",
+        "--regtest",
         "--datadir",
         "d",
         "--http-bind",
@@ -272,7 +240,7 @@ fn parses_trust_proxy() {
     };
     assert!(config.trust_proxy);
     assert_eq!(config.http_bind, IpAddr::V4(Ipv4Addr::UNSPECIFIED));
-    let Ok(Command::Run(config)) = parse_args(args(&["--testnet", "--datadir", "d"])) else {
+    let Ok(Command::Run(config)) = parse_args(args(&["--regtest", "--datadir", "d"])) else {
         unreachable!("argumen sah");
     };
     assert!(!config.trust_proxy);

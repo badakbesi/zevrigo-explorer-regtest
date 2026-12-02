@@ -13,6 +13,5 @@ export const POLL_INTERVAL_MS = 10_000;
 
 // Catatan TSK-M72c: build biasa TIDAK pernah memakai URL faucet tetap di sini. `status.faucet_url` (dihitung
 // server dari --faucet-origin saat jalan, dibaca di lib/faucet.ts lewat parameter faucetUrl) adalah satu-satunya
-// sumber URL faucet sungguhan, sehingga satu image Docker benar untuk regtest, testnet, atau mainnet mana pun
-// yang menjalankannya. Mode tiruan (USE_MOCK) tidak memanggil faucet sungguhan sama sekali (lib/faucet.ts
+// sumber URL faucet sungguhan. Repo ini hanya melayani regtest. Mode tiruan (USE_MOCK) tidak memanggil faucet sungguhan sama sekali (lib/faucet.ts
 // mengembalikan data tiruan langsung tanpa fetch).

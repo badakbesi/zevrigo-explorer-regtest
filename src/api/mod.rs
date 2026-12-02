@@ -127,8 +127,6 @@ fn compact(target: u32) -> Value {
 
 const fn network_name(network: Network) -> &'static str {
     match network {
-        Network::Mainnet => "mainnet",
-        Network::Testnet => "testnet",
         Network::Regtest => "regtest",
     }
 }
@@ -291,7 +289,7 @@ fn status(
         ),
         (
             // Dihitung dari --faucet-origin (runtime), BUKAN konstanta beku di build web (TSK-M72c): satu image
-            // Docker melayani regtest/testnet/mainnet dengan benar tanpa build terpisah per jaringan.
+            // Docker melayani regtest (satu-satunya jaringan repo ini) dengan benar tanpa build terpisah.
             "faucet_url",
             optional(faucet_origin.map(|origin| Value::String(format!("{origin}{FAUCET_PATH}")))),
         ),

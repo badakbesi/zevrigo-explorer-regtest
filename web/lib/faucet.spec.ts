@@ -35,10 +35,10 @@ function fakeFetch(status: number, body: unknown, calls: Call[] = []): FetchImpl
 }
 
 describe('faucet address check (bech32m jenis 0, HRP per jaringan)', () => {
-  it('addressHrpForNetwork mengembalikan HRP yang benar, undefined untuk jaringan tidak dikenal', () => {
+  it('addressHrpForNetwork mengembalikan HRP regtest, undefined untuk jaringan lain (repo ini hanya melayani regtest)', () => {
     expect(addressHrpForNetwork('regtest')).toBe('rzvrg');
-    expect(addressHrpForNetwork('testnet')).toBe('tzvrg');
-    expect(addressHrpForNetwork('mainnet')).toBe('zvrg');
+    expect(addressHrpForNetwork('testnet')).toBeUndefined();
+    expect(addressHrpForNetwork('mainnet')).toBeUndefined();
     expect(addressHrpForNetwork('unknown')).toBeUndefined();
   });
 
@@ -51,9 +51,9 @@ describe('faucet address check (bech32m jenis 0, HRP per jaringan)', () => {
     expect(normalizeAddress(`  ${POCKET.toUpperCase()} `)).toBe(POCKET);
   });
 
-  it('accepts real testnet and mainnet addresses for their own network', () => {
-    expect(isValidFaucetAddress(TESTNET_ADDR, 'testnet')).toBe(true);
-    expect(isValidFaucetAddress(MAINNET_ADDR, 'mainnet')).toBe(true);
+  it('rejects testnet and mainnet addresses outright (repo ini hanya melayani regtest)', () => {
+    expect(isValidFaucetAddress(TESTNET_ADDR, 'testnet')).toBe(false);
+    expect(isValidFaucetAddress(MAINNET_ADDR, 'mainnet')).toBe(false);
   });
 
   it('rejects an address checked against the wrong network (the TSK-M72b bug)', () => {

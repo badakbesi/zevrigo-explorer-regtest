@@ -17,17 +17,15 @@ pub const USAGE: &str = concat!(
     "Pemakaian:\n",
     "  zevrigo-explorer --regtest --datadir <folder> [--rpc-url <url>] [--http-bind <ip>] [--http-port <port>]\n",
     "                       [--api-rate <n>] [--web-dir <folder>] [--trust-proxy] [--faucet-origin <origin>]\n",
-    "  zevrigo-explorer --testnet --datadir <folder> [opsi yang sama]\n",
     "  zevrigo-explorer --help | --version\n",
     "\n",
     "Opsi:\n",
     "  --regtest           jaringan regtest\n",
-    "  --testnet           jaringan testnet (mainnet diluncurkan sesudah testnet)\n",
     "  --datadir <folder>  folder data; indeks disimpan di <folder>/<jaringan>/explorer.sqlite\n",
-    "  --rpc-url <url>     node JSON-RPC (bawaan regtest http://127.0.0.1:28801, testnet http://127.0.0.1:18801)\n",
+    "  --rpc-url <url>     node JSON-RPC (bawaan http://127.0.0.1:28801)\n",
     "  --http-bind <ip>    alamat dengar API HTTP (bawaan 127.0.0.1); alamat lain hanya di dalam container atau di\n",
     "                      belakang reverse proxy dengan batas laju (TSK-M33)\n",
-    "  --http-port <port>  port API HTTP (bawaan regtest 28802, testnet 18802; 0 = port bebas)\n",
+    "  --http-port <port>  port API HTTP (bawaan 28802; 0 = port bebas)\n",
     "  --api-rate <n>      batas laju API: n permintaan per detik per klien, kapasitas 4n; semua klien 20n per detik\n",
     "                      (bawaan 10; 0 = tanpa batas). Jawaban di atas batas: 429 rate_limited\n",
     "  --web-dir <folder>  antarmuka web hasil build apps/explorer/web (folder out); tanpa opsi ini hanya API\n",
@@ -58,7 +56,7 @@ pub enum Command {
 /// Konfigurasi explorer.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Config {
-    /// Jaringan: regtest atau testnet.
+    /// Jaringan: regtest (satu-satunya jaringan di repo ini).
     pub network: Network,
     /// Folder data.
     pub datadir: PathBuf,
@@ -104,13 +102,13 @@ pub enum ArgError {
     #[error("origin faucet tidak sah (contoh: https://demo-faucet.zevrigo.online): {0}")]
     InvalidOrigin(String),
     /// Jaringan belum tersedia.
-    #[error("jaringan {0} belum tersedia (mainnet diluncurkan sesudah testnet)")]
+    #[error("jaringan {0} belum tersedia (repo ini hanya melayani regtest)")]
     NetworkUnavailable(&'static str),
     /// Jaringan tidak dipilih.
-    #[error("jaringan wajib dipilih: --regtest atau --testnet")]
+    #[error("jaringan wajib dipilih: --regtest")]
     MissingNetwork,
     /// Lebih dari satu jaringan dipilih.
-    #[error("hanya satu jaringan boleh dipilih: --regtest atau --testnet")]
+    #[error("hanya satu jaringan boleh dipilih: --regtest")]
     NetworkConflict,
     /// Folder data tidak diisi.
     #[error("folder data wajib diisi: --datadir <folder>")]
@@ -120,12 +118,10 @@ pub enum ArgError {
     Exclusive,
 }
 
-/// Port API HTTP bawaan per jaringan (Spesifikasi Explorer v0.1 Bagian 6).
+/// Port API HTTP bawaan (Spesifikasi Explorer v0.1 Bagian 6). Repo ini hanya melayani regtest.
 #[must_use]
 pub const fn default_http_port(network: Network) -> u16 {
     match network {
-        Network::Mainnet => 8_802,
-        Network::Testnet => 18_802,
         Network::Regtest => 28_802,
     }
 }
@@ -140,8 +136,6 @@ pub fn default_rpc_url(network: Network) -> String {
 /// Nama folder jaringan di dalam folder data.
 const fn network_dir(network: Network) -> &'static str {
     match network {
-        Network::Mainnet => "mainnet",
-        Network::Testnet => "testnet",
         Network::Regtest => "regtest",
     }
 }
@@ -208,7 +202,6 @@ pub fn parse_args<I: IntoIterator<Item = String>>(args: I) -> Result<Command, Ar
     while let Some(arg) = iter.next() {
         match arg.as_str() {
             "--regtest" => choose_network(&mut network, Network::Regtest, "--regtest")?,
-            "--testnet" => choose_network(&mut network, Network::Testnet, "--testnet")?,
             "--mainnet" => return Err(ArgError::NetworkUnavailable("mainnet")),
             "--datadir" => {
                 if datadir.is_some() {

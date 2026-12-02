@@ -1,13 +1,13 @@
 /**
- * Klien faucet (TSK-M54, `zevrigo-regtest faucet`). Dipakai oleh deployment faucet mana pun (regtest, testnet, dan
- * nanti mainnet): setiap jaringan punya HRP alamat sendiri (Bagian 8 `spesifikasi-format-v0.1.md`), lihat [`addressHrpForNetwork`].
+ * Klien faucet (TSK-M54, `zevrigo-regtest faucet`). Repo ini hanya melayani jaringan regtest; lihat
+ * [`addressHrpForNetwork`] untuk HRP alamatnya (Bagian 8 `spesifikasi-format-v0.1.md`).
  *
  * Halaman faucet memanggil layanan faucet di origin lain, URL-nya diberikan pemanggil (`faucetUrl`, dari
  * `status.faucet_url`, dihitung server dari `--faucet-origin` saat jalan, TSK-M72c -- BUKAN konstanta beku saat
- * build: satu image Docker lalu benar untuk regtest, testnet, atau mainnet mana pun). Program explorer mengizinkannya
+ * build). Repo ini hanya melayani regtest. Program explorer mengizinkannya
  * lewat `--faucet-origin` (kebijakan keamanan konten `connect-src`), dan layanan faucet hanya memberi kepala CORS
  * untuk origin explorer. Permintaan dikirim tanpa kuki dan tanpa referrer. Alamat diperiksa di sini (bech32m jenis 0)
- * agar salah ketik langsung terlihat, dengan HRP sesuai `network` faucet yang sedang dipanggil; layanan faucet tetap
+ * agar salah ketik langsung terlihat, dengan HRP regtest; layanan faucet tetap
  * memeriksanya sendiri.
  */
 import type { ApiFailure, ApiResult, FetchImpl } from './api';
@@ -46,11 +46,9 @@ export const FAUCET_UNAVAILABLE = 'faucet_unavailable';
 const BECH32_CHARSET = 'qpzry9x8gf2tvdw0s3jn54khce6mua7l';
 const BECH32M_CONST = 0x2bc830a3;
 
-/** HRP alamat per jaringan (Bagian 8 `spesifikasi-format-v0.1.md`, DEC-11). */
+/** HRP alamat jaringan (Bagian 8 `spesifikasi-format-v0.1.md`, DEC-11). Repo ini hanya melayani regtest. */
 const HRP_BY_NETWORK: Record<string, string> = {
   regtest: 'rzvrg',
-  testnet: 'tzvrg',
-  mainnet: 'zvrg',
 };
 
 /** HRP alamat untuk `network` (nilai field `network` dari API, misalnya `status.network`), atau `undefined` bila jaringan tidak dikenal. */

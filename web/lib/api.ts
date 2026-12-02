@@ -22,7 +22,7 @@ export type Status = {
   last_error: string | null;
   /** URL layanan faucet untuk JARINGAN INI SEKARANG (dihitung server dari `--faucet-origin`, TSK-M72c), atau `null`
    * bila program explorer dijalankan tanpa opsi itu. Dibaca saat jalan, bukan konstanta beku saat build, sehingga
-   * satu image Docker melayani regtest/testnet/mainnet dengan faucet yang benar untuk masing-masing. */
+   * tidak beku saat build. Repo ini hanya melayani regtest. */
   faucet_url: string | null;
 };
 

@@ -1,26 +1,27 @@
-//! Aplikasi Zevrigo Explorer untuk Windows dan Android (TSK-M69, RENCANA_T11, pencipta 20 November 2026: cara A).
+//! Aplikasi Zevrigo Explorer REGTEST untuk Windows dan Android (TSK-M69, RENCANA_T11, pencipta 20 November 2026: cara
+//! A; DIPISAH jadi aplikasi mandiri per jaringan 1 Des 2026 malam, atas instruksi pencipta -- "semua akan kita buat
+//! terpisah").
 //!
-//! Satu jendela Tauri 2 yang membuka explorer publik [`EXPLORER_URL`] (program MOD-14 di VPS, data dari jaringan demo regtest).
-//! Aplikasi tidak menyimpan dan tidak mengirim data sendiri, dan tidak punya perintah IPC: halaman explorer adalah halaman web
-//! biasa tanpa akses ke perangkat (tanpa capabilities). Jendela hanya boleh berpindah ke halaman di salah satu origin explorer
-//! resmi yang terdaftar di [`EXPLORER_HOSTS`] ([`allowed_url`]) -- regtest (bawaan saat dibuka) DAN testnet, karena switcher
-//! jaringan di halaman explorer (header, 30 Nov 2026) menautkan ke subdomain testnet sebagai deployment terpisah
-//! (RENCANA_EXPLORER_MULTI_NETWORK.md). Sebelum perbaikan ini (TSK-M69b) switcher ke Testnet diam-diam diblokir -- jendela
-//! tetap di halaman semula tanpa pesan galat. Tautan ke situs LAIN (bukan explorer resmi) tetap tidak dibuka.
-//! Tanpa internet, jendela menampilkan halaman galat WebView.
+//! >>> PERUBAHAN ARSITEKTUR 1 Des 2026 (Quick): switcher jaringan DIHAPUS. <<<
+//! Sebelumnya (0.1.2, TSK-M69b) satu aplikasi membuka explorer regtest ATAU testnet lewat switcher di halaman web
+//! (RENCANA_EXPLORER_MULTI_NETWORK.md). Pencipta memutuskan setiap jaringan punya aplikasi Explorer SENDIRI,
+//! identifier/nama/ikon berbeda, TANPA switcher -- lihat `ai_advisory_hub/TUJUAN_PEMISAHAN_JARINGAN.md`. Aplikasi
+//! ini (varian REGTEST) HANYA membuka [`EXPLORER_URL`] (program MOD-14 di VPS, data dari jaringan demo regtest) dan
+//! menolak navigasi ke host lain, TERMASUK testnet-explorer.zevrigo.online (sebelumnya diizinkan).
+//!
+//! Aplikasi tidak menyimpan dan tidak mengirim data sendiri, dan tidak punya perintah IPC: halaman explorer adalah
+//! halaman web biasa tanpa akses ke perangkat (tanpa capabilities). Tautan ke situs LAIN (bukan explorer regtest
+//! resmi) tidak dibuka. Tanpa internet, jendela menampilkan halaman galat WebView.
 //!
 //! - Desktop: program `zevrigo-explorer-app` (`main.rs`) memanggil [`try_run`].
 //! - Android: titik masuk aplikasi adalah [`run`] (atribut `tauri::mobile_entry_point`).
 
 #![forbid(unsafe_code)]
 
-/// Host explorer publik yang diizinkan (`SUMBER_RESMI.md` repo inti, domain resmi `zevrigo.online`, DEC-42): regtest
-/// (jendela dibuka di sini, [`EXPLORER_URL`]) dan testnet (tujuan switcher jaringan). Mainnet belum punya deployment,
-/// jadi tidak ada di daftar ini -- switcher mainnet mengarah ke halaman internal `/mainnet-segera/`, origin yang sama.
-pub const EXPLORER_HOSTS: &[&str] = &[
-    "demo-explorer.zevrigo.online",
-    "testnet-explorer.zevrigo.online",
-];
+/// Host explorer publik yang diizinkan untuk varian REGTEST (`SUMBER_RESMI.md` repo inti, domain resmi
+/// `zevrigo.online`, DEC-42). HANYA SATU host -- sejak pemisahan 1 Des 2026, aplikasi ini tidak lagi membuka
+/// testnet-explorer.zevrigo.online (lihat varian terpisah di `zevrigo_lab/testnet/zevrigo-explorer-testnet/`).
+pub const EXPLORER_HOSTS: &[&str] = &["demo-explorer.zevrigo.online"];
 
 /// Halaman awal jendela, sama dengan `app.windows[0].url` di `tauri.conf.json`.
 pub const EXPLORER_URL: &str = "https://demo-explorer.zevrigo.online/";
@@ -54,7 +55,7 @@ pub fn try_run() -> Result<(), tauri::Error> {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     if let Err(error) = try_run() {
-        eprintln!("zevrigo-explorer-app: {error}");
+        eprintln!("zevrigo-explorer-app-regtest: {error}");
     }
 }
 
@@ -82,15 +83,12 @@ mod tests {
     }
 
     #[test]
-    fn only_https_explorer_origin_is_allowed() {
+    fn only_https_regtest_explorer_origin_is_allowed() {
         for ok in [
             EXPLORER_URL,
             "https://demo-explorer.zevrigo.online/tx/?id=abab",
             "https://demo-explorer.zevrigo.online:443/faucet/",
             "https://DEMO-EXPLORER.zevrigo.online/block/?h=1",
-            "https://testnet-explorer.zevrigo.online/",
-            "https://testnet-explorer.zevrigo.online/mainnet-segera/",
-            "https://TESTNET-EXPLORER.zevrigo.online/faucet/",
         ] {
             assert!(allowed(ok), "{ok}");
         }
@@ -99,6 +97,8 @@ mod tests {
             "https://demo-explorer.zevrigo.online:8443/",
             "https://demo-faucet.zevrigo.online/api/v1/faucet",
             "https://zevrigo.online/",
+            // Sejak pemisahan 1 Des 2026: testnet BUKAN lagi host yang diizinkan di aplikasi regtest ini.
+            "https://testnet-explorer.zevrigo.online/",
             "https://demo-explorer.zevrigo.online.example.com/",
             "https://example.com/demo-explorer.zevrigo.online",
             "https://user@demo-explorer.zevrigo.online/",
@@ -125,7 +125,7 @@ mod tests {
         );
         assert!(config.contains("\"create\": false"), "{config}");
         assert!(
-            config.contains("\"identifier\": \"com.zevrigo.explorer\""),
+            config.contains("\"identifier\": \"com.zevrigo.explorer.regtest\""),
             "{config}"
         );
     }
