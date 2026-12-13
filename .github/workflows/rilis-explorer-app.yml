@@ -104,6 +104,6 @@ jobs:
           $catatan = $catatan.Replace('{{SHA256}}', '${{ steps.berkas.outputs.sha }}')
           $catatan | Out-File -Encoding utf8 rilis/catatan.md
           gh release create $env:GITHUB_REF_NAME --draft --prerelease --verify-tag `
-            --title "Zevrigo Explorer ${{ steps.versi.outputs.versi }} (aplikasi, demo regtest)" `
+            --title "Zevrigo Explorer Regtest ${{ steps.versi.outputs.versi }} (aplikasi)" `
             --notes-file rilis/catatan.md `
             "rilis/${{ steps.berkas.outputs.nama }}" rilis/SHA256SUMS.txt
