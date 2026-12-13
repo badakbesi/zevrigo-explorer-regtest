@@ -1,0 +1,10 @@
+{
+  "name": "zevrigo-explorer-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Aplikasi Zevrigo Explorer (TSK-M69). Tanpa paket npm: skrip tauri memakai npx @tauri-apps/cli@2.12.2 (versi dikunci, pola CI resmi), dipanggil juga oleh Gradle Android (npm run -- tauri android android-studio-script). Diperbaiki 3 Des 2026: path lama ke node_modules repo zevrigo-wallet sudah tidak ada sejak reorganisasi 1 Des.",
+  "license": "MIT OR Apache-2.0",
+  "scripts": {
+    "tauri": "npx --yes @tauri-apps/cli@2.12.2"
+  }
+}
